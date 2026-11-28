@@ -1007,6 +1007,46 @@
    "time": "10:00",
    "url": "https://www.nps.gov/planyourvisit/event-details.htm?id=146716",
    "type": "community"
+  },
+  {
+   "venue": "Da Playground",
+   "title": "Kabaka Pyramid",
+   "date": "2026-11-27",
+   "time": "",
+   "url": "https://www.daplaygroundmaui.com/products/kabaka-pyramid",
+   "type": "concert"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Broncos vs Steelers",
+   "date": "2026-11-27",
+   "time": "10:00",
+   "url": "https://lahainacannerymall.com/event/broncos-vs-steelers/",
+   "type": "community"
+  },
+  {
+   "venue": "Mulligans on the Blue",
+   "title": "Aloha Wailea Luau",
+   "date": "2026-11-27",
+   "time": "17:30",
+   "url": "https://www.alohawailealuau.com",
+   "type": "concert"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Scott Baird",
+   "date": "2026-11-27",
+   "time": "18:00",
+   "url": "https://lahainacannerymall.com/event/scott-baird-3/",
+   "type": "concert"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "Spanksgiving",
+   "date": "2026-11-27",
+   "time": "19:30",
+   "url": "https://proartsmaui.org/event/spanksgiving-nov-27-2026/",
+   "type": "arts"
   }
  ]
 }
