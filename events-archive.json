@@ -1047,6 +1047,54 @@
    "time": "19:30",
    "url": "https://proartsmaui.org/event/spanksgiving-nov-27-2026/",
    "type": "arts"
+  },
+  {
+   "venue": "Da Playground",
+   "title": "Sickening Saturday",
+   "date": "2026-11-28",
+   "time": "",
+   "url": "https://www.daplaygroundmaui.com/products/sickeningsaturday-dragshow",
+   "type": "concert"
+  },
+  {
+   "venue": "Haleakalā National Park",
+   "title": "Hosmer Hike",
+   "date": "2026-11-28",
+   "time": "10:00",
+   "url": "https://www.nps.gov/planyourvisit/event-details.htm?id=146717",
+   "type": "community"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Lahaina Hula Show",
+   "date": "2026-11-28",
+   "time": "13:00",
+   "url": "https://lahainacannerymall.com/event/lahaina-hula-show-5/",
+   "type": "community"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Joe Benedett",
+   "date": "2026-11-28",
+   "time": "18:00",
+   "url": "https://lahainacannerymall.com/event/joe-benedett/",
+   "type": "concert"
+  },
+  {
+   "venue": "Mulligans on the Blue",
+   "title": "R.E. Metoyer Blues, Rock & Soul Revue",
+   "date": "2026-11-28",
+   "time": "19:00",
+   "url": "https://mulligansontheblue.com/event/r-e-metoyer-blues-rock-soul-revue/",
+   "type": "concert"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "Free Range Comedy",
+   "date": "2026-11-28",
+   "time": "19:30",
+   "url": "https://proartsmaui.org/event/free-range-comedy-nov-28-2026/",
+   "type": "arts"
   }
  ]
 }
