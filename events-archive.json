@@ -1095,6 +1095,46 @@
    "time": "19:30",
    "url": "https://proartsmaui.org/event/free-range-comedy-nov-28-2026/",
    "type": "arts"
+  },
+  {
+   "venue": "Hale Hōʻikeʻike",
+   "title": "Lā Kūʻokoʻa",
+   "date": "2026-11-29",
+   "time": "",
+   "url": "",
+   "type": "community"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "NFL Watch Parties",
+   "date": "2026-11-29",
+   "time": "08:00",
+   "url": "https://lahainacannerymall.com/event/nfl-watch-parties-3/",
+   "type": "community"
+  },
+  {
+   "venue": "Haleakalā National Park",
+   "title": "Hosmer Hike",
+   "date": "2026-11-29",
+   "time": "10:00",
+   "url": "https://www.nps.gov/planyourvisit/event-details.htm?id=147804",
+   "type": "community"
+  },
+  {
+   "venue": "Mulligans on the Blue",
+   "title": "Island Soul Band",
+   "date": "2026-11-29",
+   "time": "17:00",
+   "url": "https://mulligansontheblue.com/event/island-soul-band-93/",
+   "type": "concert"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "A Reading of David Auburn’s Proof",
+   "date": "2026-11-29",
+   "time": "19:00",
+   "url": "https://proartsmaui.org/event/a-reading-of-david-auburns-proof/",
+   "type": "arts"
   }
  ]
 }
