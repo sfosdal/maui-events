@@ -1135,6 +1135,22 @@
    "time": "19:00",
    "url": "https://proartsmaui.org/event/a-reading-of-david-auburns-proof/",
    "type": "arts"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Panthers vs Buccaneers",
+   "date": "2026-11-30",
+   "time": "15:15",
+   "url": "https://lahainacannerymall.com/event/panthers-vs-buccaneers/",
+   "type": "community"
+  },
+  {
+   "venue": "Maui Arts & Cultural Center",
+   "title": "JO Koy: Koy Meets World Tour",
+   "date": "2026-11-30",
+   "time": "19:00",
+   "url": "https://mauiarts.org/show-details/jo-koy-koy-meets-world-tour",
+   "type": "arts"
   }
  ]
 }
