@@ -1151,6 +1151,38 @@
    "time": "19:00",
    "url": "https://mauiarts.org/show-details/jo-koy-koy-meets-world-tour",
    "type": "arts"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Mark Da Shark",
+   "date": "2026-12-01",
+   "time": "08:00",
+   "url": "https://lahainacannerymall.com/event/mark-da-shark/",
+   "type": "concert"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Ocean Tones Collective",
+   "date": "2026-12-01",
+   "time": "08:00",
+   "url": "https://lahainacannerymall.com/event/ocean-tones-collective/",
+   "type": "community"
+  },
+  {
+   "venue": "Haleakalā National Park",
+   "title": "Forest Bird Hike",
+   "date": "2026-12-01",
+   "time": "09:00",
+   "url": "https://www.nps.gov/planyourvisit/event-details.htm?id=138296",
+   "type": "community"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "World AIDS Day",
+   "date": "2026-12-01",
+   "time": "14:00",
+   "url": "https://proartsmaui.org/event/world-aids-day-dec-1-2026/",
+   "type": "arts"
   }
  ]
 }
