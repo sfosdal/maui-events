@@ -1183,6 +1183,30 @@
    "time": "14:00",
    "url": "https://proartsmaui.org/event/world-aids-day-dec-1-2026/",
    "type": "arts"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Sunburn",
+   "date": "2026-12-02",
+   "time": "08:00",
+   "url": "https://lahainacannerymall.com/event/sunburn/",
+   "type": "concert"
+  },
+  {
+   "venue": "Haleakalā National Park",
+   "title": "Forest Bird Hike",
+   "date": "2026-12-02",
+   "time": "09:00",
+   "url": "https://www.nps.gov/planyourvisit/event-details.htm?id=138297",
+   "type": "community"
+  },
+  {
+   "venue": "Mulligans on the Blue",
+   "title": "Aloha Wailea Luau",
+   "date": "2026-12-02",
+   "time": "17:30",
+   "url": "https://www.alohawailealuau.com",
+   "type": "concert"
   }
  ]
 }
