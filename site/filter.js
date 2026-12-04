@@ -108,11 +108,17 @@
   // Show, only the Shown ones' events show; once any type (or band) is, the
   // undecided events narrow to those kinds. Nothing on Show anywhere =
   // everything but the Hides. No option ever changes another.
+  function isNight(e) {
+    if (!e.time) return false;
+    var h = parseInt(e.time, 10);
+    return h >= 16 || h < 5;
+  }
   function matchesFilter(e, mode) {
     mode = mode || {};
     var venueMode = mode.venueMode || {}, badgeMode = mode.badgeMode || {}, teamMode = mode.teamMode || {}, capMode = mode.capMode || {};
     var band = bandOf(e.venue), type = eventType(e), title = e.title || '';
     if (mode.soldOnly && !ticketState(e)) return false; // the "Only Sold Out" switch: only those
+    if (mode.nightOnly && !isNight(e)) return false;
     var k, anySpecific = false, anyType = false, anyBand = false;
     // the specific rows: the team that plays, then the venue — a Hide or a Show on one is the answer
     for (k in teamMode) {
@@ -537,6 +543,7 @@
     eventType: eventType,
     matchesFilter: matchesFilter,
     ticketState: ticketState,
+    isNight: isNight,
     matchesSearch: matchesSearch,
     encodeSearch: encodeSearch,
     decodeSearch: decodeSearch,

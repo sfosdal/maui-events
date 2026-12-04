@@ -60,7 +60,7 @@
   // The rule is LQAFilter.matchesFilter; no box ever changes another. The
   // usual view starts with the small rooms and movies X'd — applyDefaultFilters.
   var MODE_MAPS = ['venueMode', 'badgeMode', 'teamMode', 'capMode'];
-  var state = { events: [], byDate: {}, venues: [], venueMode: {}, badgeMode: {}, teamMode: {}, capMode: {}, q: '', holidays: false, soldOnly: false, month: null, showPast: false, pastFrom: null, series: [] };
+  var state = { events: [], byDate: {}, venues: [], venueMode: {}, badgeMode: {}, teamMode: {}, capMode: {}, q: '', holidays: false, soldOnly: false, nightOnly: false, month: null, showPast: false, pastFrom: null, series: [] };
 
   function modeKeys(map, mode) {
     return Object.keys(map).filter(function (k) { return map[k] === mode; });
@@ -283,10 +283,6 @@
     { key: 'all', label: 'Show All', title: 'Every venue, type and team, holidays too', venuesOff: function () { return []; }, typesOff: [], holidays: true }, // the same words as the groups' Show All · Hide All (Steve, 2026-10-12: "Everything and Nothing … is incongruous")
     { key: 'none', label: 'Hide All', title: 'Everything off — build your own view from scratch',
       venuesOff: function () { return state.venues.slice(); }, typesOff: TYPE_LIST.map(function (t) { return t.key; }), teamsOff: true, holidays: false },
-    { key: 'neighborhood', label: 'Neighborhood', title: CITY.words.presetNeighborhood,
-      venuesOff: function () { return state.venues.filter(function (v) { return venueArea(v) === 'town'; }); }, typesOff: cityTypes(['movie']) },
-    { key: 'local', label: 'Local Scene', title: CITY.words.presetLocal || 'The bars, clubs, small stages and community calendars — no arenas or stadiums',
-      venuesOff: function () { return state.venues.filter(function (v) { return (VENUE_CAPACITY[v] || 0) >= BIG_NIGHT_SEATS; }); }, typesOff: cityTypes(['movie']) },
   ];
   function cityTypes(keys) { return keys.filter(function (k) { return TYPE_LIST.some(function (t) { return t.key === k; }); }); }
   var CROWD_SEATS = 5000;
@@ -300,9 +296,7 @@
     return h.key === 'crowds' && !pool.some(crowdVenue) ? presetByKey('all') : h;
   }
   var HOME = homeFor(Object.keys(CITY.venues)), firstView = null;
-  function filterSnap() { return JSON.stringify([state.venueMode, state.badgeMode, state.teamMode, state.capMode, state.holidays, state.soldOnly]); }
-  var BIG_VENUES = Object.keys(CITY.venues).filter(function (v) { return (VENUE_CAPACITY[v] || 0) >= BIG_NIGHT_SEATS; });
-  var SMALL_COUNT = Object.keys(CITY.venues).length - BIG_VENUES.length;
+  function filterSnap() { return JSON.stringify([state.venueMode, state.badgeMode, state.teamMode, state.capMode, state.holidays, state.soldOnly, state.nightOnly]); }
   function applyPreset(p) { // a preset is X's only — nothing checked
     state.venueMode = {}; state.badgeMode = {}; state.teamMode = {}; state.capMode = {};
     p.venuesOff().forEach(function (v) { state.venueMode[v] = 'ex'; });
@@ -330,20 +324,23 @@
   function renderPresets() {
     var box = $('fpPresets');
     box.innerHTML = '';
-    var hasTown = Object.keys(CITY.venues).some(function (v) { return CITY.venues[v].area === 'town'; }); // a city with nothing a bus ride away has no Neighborhood preset (it would equal Default)
     var pool = venuePool(), crowdSet = pool.filter(crowdVenue).join('|'), parkSet = pool.filter(parkingVenue).join('|');
-    var shows = { default: HOME.key === 'default', neighborhood: hasTown, local: BIG_VENUES.length >= 1 && SMALL_COUNT >= 3, crowds: !!crowdSet, parking: !!parkSet && parkSet !== crowdSet };
+    var shows = { default: HOME.key === 'default', crowds: !!crowdSet, parking: !!parkSet && parkSet !== crowdSet };
     PRESETS.filter(function (p) { return shows[p.key] !== false; }).forEach(function (p) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'chip fp-preset'; b.textContent = p.label; b.title = p.title; b.dataset.preset = p.key;
       b.addEventListener('click', function () { applyPreset(p); applyFilters(); });
       box.appendChild(b);
     });
+    var night = document.createElement('button');
+    night.type = 'button'; night.className = 'chip fp-preset fp-night'; night.textContent = 'Night Out'; night.title = 'The events that start at 4 PM or later, late shows too';
+    night.addEventListener('click', function () { state.nightOnly = !state.nightOnly; applyFilters(); });
+    box.appendChild(night);
   }
   function syncPresets() {
     document.querySelectorAll('.fp-preset').forEach(function (b) {
       var p = PRESETS.filter(function (x) { return x.key === b.dataset.preset; })[0];
-      var on = !!p && presetMatches(p);
+      var on = b.classList.contains('fp-night') ? state.nightOnly : !!p && presetMatches(p);
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-pressed', String(on));
     });
@@ -357,13 +354,13 @@
   // The one test of "the usual view" — the funnel chip, the Default chip
   // and the view note all use it, so they can't disagree (2026-09-20).
   function isDefaultState() {
-    return !state.q && presetMatches(HOME);
+    return !state.q && !state.nightOnly && presetMatches(HOME);
   }
   // Matching itself lives in filter.js so other sites filtering this feed
   // (e.g. river's Neighborhood section) can't drift from these rules.
   function filtered(list) {
     return list.filter(function (e) {
-      return LQAFilter.matchesFilter(e, Object.assign(currentModes(), { soldOnly: state.soldOnly }))
+      return LQAFilter.matchesFilter(e, Object.assign(currentModes(), { soldOnly: state.soldOnly, nightOnly: state.nightOnly }))
         && LQAFilter.matchesSearch(e, state.q);
     });
   }
@@ -601,7 +598,7 @@
   // Filter choices persist per-browser (no login — just localStorage).
   function saveFilters() {
     try {
-      localStorage.setItem('lqa-filters', JSON.stringify({ v: 4, venues: state.venueMode, badges: state.badgeMode, teams: state.teamMode, caps: state.capMode, hol: state.holidays, so: state.soldOnly, known: state.venues }));
+      localStorage.setItem('lqa-filters', JSON.stringify({ v: 4, venues: state.venueMode, badges: state.badgeMode, teams: state.teamMode, caps: state.capMode, hol: state.holidays, so: state.soldOnly, ni: state.nightOnly, known: state.venues }));
     } catch (e) { /* private mode etc. — filters just won't persist */ }
   }
   function loadFilters() {
@@ -627,6 +624,7 @@
         // a ?h=1 / ?so=1 link sets these before the saved prefs load — keep them
         state.holidays = state.holidays || !!s.hol;
         state.soldOnly = state.soldOnly || !!s.so;
+        state.nightOnly = state.nightOnly || !!s.ni;
       } else {
         // v1 arrays: only its team exclusions survive the checkbox model
         (s.teams || []).forEach(function (k) { if (TEAM_BY_SLUG[k]) state.teamMode[k] = 'ex'; });
@@ -643,6 +641,7 @@
     if (params.get('s')) state.q = LQAFilter.decodeSearch(params.get('s')).trim();
     if (params.get('h') === '1') state.holidays = true;
     if (params.get('so') === '1') state.soldOnly = true;
+    if (params.get('n') === '1') state.nightOnly = true;
     var code = params.get('f');
     var parsed = code == null ? null : LQAFilter.parseFilterCode(code);
     if (!parsed) return false;
@@ -660,14 +659,14 @@
   // with the usual view ("Also hiding Kraken games and McCaw Hall · Also
   // showing MoPOP"), the search and the sold-out switch named too. A button
   // takes the view back. Nothing shows in the usual view.
-  var PRESET_PHRASE = Object.assign({ crowds: 'Showing the events that bring big crowds.', parking: 'Showing the big events in ' + CITY.name + ', when parking is hard to find.', local: 'Showing the local scene — the bars, clubs, small stages and community calendars.' }, CITY.words.phrases);
+  var PRESET_PHRASE = Object.assign({ crowds: 'Showing the events that bring big crowds.', parking: 'Showing the big events in ' + CITY.name + ', when parking is hard to find.' }, CITY.words.phrases);
   function listWords(items) { // "a", "a and b", "a, b and c", "a, b and 3 more"
     if (items.length <= 3) return items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
     return items.slice(0, 2).join(', ') + ' and ' + (items.length - 2) + ' more';
   }
   function describeView() {
     var parts = [];
-    var preset = PRESETS.filter(function (p) { return p.key !== HOME.key && presetMatches(p); })[0];
+    var preset = presetMatches(HOME) ? null : PRESETS.filter(function (p) { return presetMatches(p); })[0];
     if (preset) parts.push(PRESET_PHRASE[preset.key] || 'Showing ' + preset.label + '.');
     else {
       // the checks: what the view is narrowed to
@@ -693,6 +692,7 @@
       if (hiding.length) parts.push((only.length || kinds.length ? 'Hiding ' : 'Also hiding ') + listWords(hiding) + '.');
       if (showing.length) parts.push('Also showing ' + listWords(showing) + '.');
     }
+    if (state.nightOnly) parts.push('Only the events from 4 PM on.');
     if (state.soldOnly) parts.push('Sold out and nearly sold out only.');
     if (state.q) parts.push('Matching \u201c' + state.q + '\u201d.');
     return parts.join(' ');
@@ -704,7 +704,7 @@
     if (!usual) $('viewNoteText').textContent = text;
   }
   $('viewNoteReset').addEventListener('click', function () {
-    applyPreset(HOME); state.q = ''; $('searchBox').value = '';
+    applyPreset(HOME); state.nightOnly = false; state.q = ''; $('searchBox').value = '';
     applyFilters();
   });
   // ---- the toast: a word after hiding something from the sheet, with Undo ----
@@ -3661,6 +3661,7 @@
     if (state.q) url += '&s=' + LQAFilter.encodeSearch(state.q);
     if (state.holidays) url += '&h=1';
     if (state.soldOnly) url += '&so=1';
+    if (state.nightOnly) url += '&n=1';
     var label = $('copyFilterLabel');
     var original = label.textContent;
     copyText(url).then(function () {
@@ -4294,10 +4295,11 @@
   // as before. A view that shows everything is the full feed either way.
   var CAL_SERVER = 'https://cal.here.events/'; // '' = the pre-built files only
   var icsHref = '';
-  function liveFeedUrl() { // ?site=<this site's host>&f=<share code>[&s=<search>][&so=1] — the same codes Copy Filter Link writes
+  function liveFeedUrl() { // ?site=<this site's host>&f=<share code>[&s=<search>][&so=1][&n=1] — the same codes Copy Filter Link writes
     var u = CAL_SERVER + '?site=' + encodeURIComponent(new URL(CITY.site).host) + '&f=' + LQAFilter.encodeFilterCode(currentModes());
     if (state.q) u += '&s=' + LQAFilter.encodeSearch(state.q);
     if (state.soldOnly) u += '&so=1';
+    if (state.nightOnly) u += '&n=1';
     return u;
   }
   // under "Include my filter choices": the filter rides in the feed's address, so a calendar keeps the set it was
@@ -4316,7 +4318,7 @@
       setSubscribeFile(teamView.slugs.length === 1 ? 'team-' + teamView.slugs[0] + '.ics' : 'teams.ics');
       return;
     }
-    var extra = !!state.q || state.soldOnly; // what no pre-built file carries
+    var extra = !!state.q || state.soldOnly || state.nightOnly; // what no pre-built file carries
     var filteredFile = null;
     if (!extra && !anyIncluded() && !modeKeys(state.capMode, 'ex').length) { // a checked box or an X'd band: no ready-made feed matches
       var vEx = modeKeys(state.venueMode, 'ex');
@@ -4424,6 +4426,6 @@
   window.LQAHooks = { dayItems: dayItems, byDate: function () { return state.byDate; }, boardEntry: boardEntry, closeDayPop: closeDayPop, syncViewSwitch: syncViewSwitch, fitFilterBar: fitFilterBar, todayStr: todayStr, venueColor: venueColor, onlyVenue: onlyVenue,
     // the Map view's caption offers Reset when the filters leave nothing on the map, and its Cities card ends in the More Cities sheet (Steve, 2026-10-31)
     isDefaultView: function () { return isDefaultState() && !state.soldOnly; },
-    resetFilters: function () { applyPreset(HOME); state.q = ''; $('searchBox').value = ''; applyFilters(); },
+    resetFilters: function () { applyPreset(HOME); state.nightOnly = false; state.q = ''; $('searchBox').value = ''; applyFilters(); },
     openCities: function () { if (!CITIES || !CITIES.cities || !CITIES.cities.length) return false; if (!citySheet) citySheet = buildCitySheet(); citySheet.open(); return true; } }; // what local-map.js borrows
 })();
