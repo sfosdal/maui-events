@@ -1207,6 +1207,38 @@
    "time": "17:30",
    "url": "https://www.alohawailealuau.com",
    "type": "concert"
+  },
+  {
+   "venue": "Da Playground",
+   "title": "Country Holiday - Line Dancing Night",
+   "date": "2026-12-03",
+   "time": "",
+   "url": "https://www.daplaygroundmaui.com/products/country-holiday",
+   "type": "concert"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Hula Lessons",
+   "date": "2026-12-03",
+   "time": "13:00",
+   "url": "https://lahainacannerymall.com/event/hula-lessons-3/",
+   "type": "community"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Chiefs vs Rams",
+   "date": "2026-12-03",
+   "time": "15:15",
+   "url": "https://lahainacannerymall.com/event/chiefs-vs-rams/",
+   "type": "community"
+  },
+  {
+   "venue": "Mulligans on the Blue",
+   "title": "Mulligans Magic Show",
+   "date": "2026-12-03",
+   "time": "18:30",
+   "url": "https://mulligansontheblue.com/event/mulligans-magic-show-98/",
+   "type": "concert"
   }
  ]
 }
