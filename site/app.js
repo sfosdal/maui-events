@@ -3653,6 +3653,7 @@
     if (!/^0+$/.test(code)) attrs += ' data-filter="' + code + '"';
     if (state.q) attrs += ' data-search="' + LQAFilter.encodeSearch(state.q) + '"';
     if (state.soldOnly) attrs += ' data-soldout';
+    if (state.nightOnly) attrs += ' data-night';
     embedSnippet.textContent = '<div id="' + embedId + '"></div>\n<script src="' + embedSrc + '"' + attrs + ' defer></script>';
   }
   $('copyFilterLink').addEventListener('click', function () {
