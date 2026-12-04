@@ -284,7 +284,7 @@
     { key: 'none', label: 'Hide All', title: 'Everything off — build your own view from scratch',
       venuesOff: function () { return state.venues.slice(); }, typesOff: TYPE_LIST.map(function (t) { return t.key; }), teamsOff: true, holidays: false },
     { key: 'neighborhood', label: 'Neighborhood', title: CITY.words.presetNeighborhood,
-      venuesOff: function () { return DEFAULT_VENUES_OFF.concat(state.venues.filter(function (v) { return venueArea(v) === 'town' && DEFAULT_VENUES_OFF.indexOf(v) < 0; })); }, typesOff: cityTypes(['movie']) },
+      venuesOff: function () { return state.venues.filter(function (v) { return venueArea(v) === 'town'; }); }, typesOff: cityTypes(['movie']) },
     { key: 'local', label: 'Local Scene', title: CITY.words.presetLocal || 'The bars, clubs, small stages and community calendars — no arenas or stadiums',
       venuesOff: function () { return state.venues.filter(function (v) { return (VENUE_CAPACITY[v] || 0) >= BIG_NIGHT_SEATS; }); }, typesOff: cityTypes(['movie']) },
   ];
