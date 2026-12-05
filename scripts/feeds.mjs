@@ -397,15 +397,19 @@ async function fetchTusboletos(url, ua, label, opts) {
 }
 
 // ---- schema.org Event markup (eticket.mx) ----
-/** Every schema.org Event in a page's ld+json → feed events; `at` keeps those whose location matches. */
-export function parseJsonLdEvents(html, { venue, at, types } = {}) {
+/**
+ * Every schema.org Event in a page's ld+json → feed events; `at` keeps those whose location matches. `weekly`: an Event
+ * whose endDate is a week or more past its start is one row a week, same clock, from the start through the end day
+ * (Seattle SantaCon's one Eventbrite listing runs Sat Dec 5 noon → Dec 20 2 AM for its three Saturdays, 2026-12-03).
+ */
+export function parseJsonLdEvents(html, { venue, at, types, weekly } = {}) {
   const allowed = types ? new Set(types) : null;
   const out = [];
   for (const m of String(html || '').matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
     let j; try { j = JSON.parse(m[1]); } catch { continue; }
     const items = Array.isArray(j) ? j : j && j['@graph'] ? j['@graph'] : [j];
     for (const o of items) {
-      if (!o || !/Event/.test(String(o['@type']))) continue;
+      if (!o || !/Event|Festival/.test(String(o['@type']))) continue; // Festival is the one Event subtype without the word (Eventbrite's SantaCon)
       const loc = typeof o.location === 'object' ? o.location?.name : o.location;
       if (at && !at.test(loc || '')) continue;
       const sd = String(o.startDate || ''); // "2026-10-29T20:00:00-06:00", or "2026-10-29 20:00:00" (HoldMyTicket's markup at the Oriental Theater, Denver)
@@ -417,6 +421,15 @@ export function parseJsonLdEvents(html, { venue, at, types } = {}) {
       if (/Cancelled/i.test(st)) ev.status = 'cancelled'; else if (/Postponed|Rescheduled/i.test(st)) ev.status = 'postponed';
       if (o.offers && allowed) { /* the type comes from the row the venue folds onto */ }
       out.push(ev);
+      const end = String(o.endDate || '').slice(0, 10);
+      if (weekly && /^\d{4}-\d{2}-\d{2}$/.test(end)) {
+        for (let d = new Date(ev.date + 'T00:00:00Z'); ;) {
+          d = new Date(d.getTime() + 7 * 864e5);
+          const day = d.toISOString().slice(0, 10);
+          if (day > end) break;
+          out.push({ ...ev, date: day });
+        }
+      }
     }
   }
   return out;
@@ -425,7 +438,7 @@ async function fetchJsonLd(url, ua, label, opts) {
   const html = await fetchText(url, ua);
   const drop = opts.drop || opts.feed?.drop;
   const type = opts.feed?.type || opts.defaultType; // a venue's own page rarely types its events: the venue's type fills in (the Oriental, 2026-10-27)
-  const evs = parseJsonLdEvents(html, { venue: opts.venue, at: opts.feed?.at, types: opts.types }).filter((e) => !drop || !drop.test(e.title)).map((e) => (e.type || !type ? e : { ...e, type }));
+  const evs = parseJsonLdEvents(html, { venue: opts.venue, at: opts.feed?.at, types: opts.types, weekly: opts.feed?.weekly }).filter((e) => !drop || !drop.test(e.title)).map((e) => (e.type || !type ? e : { ...e, type }));
   console.log(`${label} (schema.org events): ${evs.length} events`);
   return evs;
 }
@@ -691,7 +704,7 @@ async function fetchLinked(url, ua, label, opts) {
   for (const link of links) {
     try {
       if (pages) await new Promise((r) => setTimeout(r, 400));
-      const evs = parseJsonLdEvents(await fetchText(link, ua), { venue, at: feed.at, types });
+      const evs = parseJsonLdEvents(await fetchText(link, ua), { venue, at: feed.at, types, weekly: feed.weekly });
       pages++;
       for (const ev of evs) {
         if (drop && drop.test(ev.title)) continue;
@@ -1375,6 +1388,11 @@ async function fetchPopmenu(url, ua, label, opts) {
   return events;
 }
 
+// Kinds whose reading is paused: no call is made, and the venue counts as a calendar that listed nothing, so
+// keepQuietVenues keeps the rows it gave until their dates pass. DICE: its Terms of Use (US, 8.4) bar scripts and
+// crawlers, so it waits for DICE's written yes (Steve, 2026-12-04: "drop dice (for now)").
+export const PAUSED_KINDS = new Set(['dice']);
+
 const KINDS = { tribe: fetchTribe, ics: fetchIcs, tusboletos: fetchTusboletos, jsonld: fetchJsonLd, ticketera: fetchTicketera, icsfile: fetchIcsFile, linked: fetchLinked, squarespace: fetchSquarespace, cards: fetchCards, nps: fetchNps, localist: fetchLocalist, ludus: fetchLudus, boldtype: fetchBoldtype, spektrix: fetchSpektrix, mec: fetchMec, rss: fetchRss, aeg: fetchAeg, plot: fetchPlot, dice: fetchDice, popmenu: fetchPopmenu };
 
 /**
@@ -1406,7 +1424,8 @@ export function feedSources(city, ua) {
     // answered and listed nothing goes to feedQuietVenues, and a city-wide feed that failed or listed nothing to
     // feedQuietSites: merge.mjs keepQuietVenues keeps the rows they gave.
     let rows;
-    try { rows = await fn(feed.url, ua, label, { drop: feed.drop, maxRepeat: feed.maxRepeat, venues: feed.venues, rooms: feed.rooms || feed.venues, types, defaultType: venue ? city.venues[venue].type : feed.type, feed, venue, tz: city.tz }); }
+    if (PAUSED_KINDS.has(feed.kind)) { console.log(`${label}: ${feed.kind} reading paused, its last rows are kept`); rows = []; }
+    else try { rows = await fn(feed.url, ua, label, { drop: feed.drop, maxRepeat: feed.maxRepeat, venues: feed.venues, rooms: feed.rooms || feed.venues, types, defaultType: venue ? city.venues[venue].type : feed.type, feed, venue, tz: city.tz }); }
     catch (err) { if (venue) feedFailedVenues.add(venue); else feedQuietSites.set(feed.url, label); throw err; }
     if (!rows.length) { if (!venue) feedQuietSites.set(feed.url, label); else if (feedFailedHost(feed.url)) feedFailedVenues.add(venue); else feedQuietVenues.set(venue, (feedQuietVenues.get(venue) || []).concat(feed.url)); }
     return rows;

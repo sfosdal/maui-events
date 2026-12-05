@@ -116,3 +116,15 @@ test('every venue mark is a file in this repo, not a link to another site', asyn
     assert.ok(existsSync(new URL('../site/' + icon, import.meta.url)), `${venue}: ${icon} is missing`);
   }
 });
+
+test('Night Out: a start at 4 PM or later, or a late show before 5 AM; an event with no time is left out', () => {
+  const at = (time) => Object.assign({}, kexp, time ? { time } : {});
+  assert.equal(F.matchesFilter(at('15:59:00'), { nightOnly: true }), false);
+  assert.equal(F.matchesFilter(at('16:00:00'), { nightOnly: true }), true);
+  assert.equal(F.matchesFilter(at('23:30:00'), { nightOnly: true }), true);
+  assert.equal(F.matchesFilter(at('00:30:00'), { nightOnly: true }), true);
+  assert.equal(F.matchesFilter(at('05:00:00'), { nightOnly: true }), false);
+  assert.equal(F.matchesFilter(at(null), { nightOnly: true }), false);
+  assert.equal(F.matchesFilter(at('10:00:00'), {}), true);
+  assert.equal(F.matchesFilter(at('19:00:00'), { nightOnly: true, venueMode: { KEXP: 'ex' } }), false);
+});

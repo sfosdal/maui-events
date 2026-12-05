@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mapTribeEvents, tribeType, feedSources, emptyListGate, spanishDates, parseTusboletosList, tusboletosTimes, decodeBody, parseJsonLdEvents, parseIcs, icsToTribeRows, ticketeraDates, parseTicketeraList, parseTicketeraDetail, pageRoom, icsStart, mapIcsFile, eventLinks, mapSquarespaceEvents, cardDates, parseCards, mapNpsEvents, cardClock, mapLocalistEvents, parseLudus, parseBoldtypeList, mapSpektrix, parseMecInit, parseMecCards, parseRssEvents, mapDicePage, popmenuSections, mapPopmenuEvents, feedFailedVenues, feedQuietVenues, feedQuietSites } from './feeds.mjs';
+import { mapTribeEvents, tribeType, feedSources, emptyListGate, spanishDates, parseTusboletosList, tusboletosTimes, decodeBody, parseJsonLdEvents, parseIcs, icsToTribeRows, ticketeraDates, parseTicketeraList, parseTicketeraDetail, pageRoom, icsStart, mapIcsFile, eventLinks, mapSquarespaceEvents, cardDates, parseCards, mapNpsEvents, cardClock, mapLocalistEvents, parseLudus, parseBoldtypeList, mapSpektrix, parseMecInit, parseMecCards, parseRssEvents, mapDicePage, popmenuSections, mapPopmenuEvents, feedFailedVenues, feedQuietVenues, feedQuietSites, PAUSED_KINDS } from './feeds.mjs';
 
 const room = 'Field Arts &#038; Events Hall &#8211; Donna M. Morris Theater';
 const row = (title, start, extra = {}) => ({ title, start_date: start, status: 'publish', all_day: false, venue: { venue: room }, categories: [], ...extra });
@@ -144,6 +144,15 @@ test('schema.org events: the wall-clock start, the room, sold out when every off
   ]);
   assert.equal(parseJsonLdEvents(html, { at: /canc[uú]n/i }).length, 2);
   assert.equal(parseJsonLdEvents(html, { venue: 'Plaza de Toros Cancún' })[2].venue, 'Plaza de Toros Cancún'); // a per-venue feed pins the row
+});
+
+test('schema.org events, `weekly`: one Event spanning several weeks is one row per week from its start through its end', () => {
+  const santa = { '@type': 'Festival', name: 'Seattle SantaCon 2026', url: 'https://www.eventbrite.com/e/seattle-santacon-2026-tickets-1', startDate: '2026-12-05T12:00:00-08:00', endDate: '2026-12-20T02:00:00-08:00', location: { '@type': 'Place', name: "Merchant's Cafe and Saloon" } };
+  const html = `<script type="application/ld+json">${JSON.stringify(santa)}</script>`;
+  assert.deepEqual(parseJsonLdEvents(html, { weekly: true }).map((e) => [e.date, e.time]), [['2026-12-05', '12:00'], ['2026-12-12', '12:00'], ['2026-12-19', '12:00']]);
+  assert.deepEqual(parseJsonLdEvents(html).map((e) => e.date), ['2026-12-05']); // without it, the start only
+  const one = `<script type="application/ld+json">${JSON.stringify({ ...santa, endDate: '2026-12-06T02:00:00-08:00' })}</script>`;
+  assert.deepEqual(parseJsonLdEvents(one, { weekly: true }).map((e) => e.date), ['2026-12-05']); // a one-night event stays one row
 });
 
 test('the empty-list gate stops a build whose own pull has nothing upcoming, unless allowed', () => {
@@ -574,4 +583,20 @@ test('mapPopmenuEvents: `rename` takes a promoter\'s "X Presents" off the title,
   ];
   const { events } = mapPopmenuEvents(list, { ...MUSE_OPTS, rename: [[/^[^:]*?\bpresents?\s+/i, '']], drop: /^private event$/i });
   assert.deepEqual(events.map((e) => e.title), ['Global Ringo with Pepper Davis', 'Noreh', 'Caleb Lee Hutchinson: Long Line of Losers Tour']);
+});
+
+test('feedSources: a paused kind (DICE) makes no call and leaves its venue quiet, so its last rows are kept', async () => {
+  assert.ok(PAUSED_KINDS.has('dice'));
+  const realFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; throw new Error('no call expected'); };
+  feedQuietVenues.clear(); feedQuietSites.clear(); feedFailedVenues.clear();
+  try {
+    const city = { types: [{ key: 'concert' }], venues: { 'Soda Bar': { type: 'concert', feed: { kind: 'dice', url: 'https://dice.fm/venue/soda-bar-x' } } }, feeds: [{ kind: 'dice', url: 'https://dice.fm/venue/club-y', label: 'Club Y' }] };
+    for (const t of feedSources(city, 'ua')) assert.deepEqual(await t(), []);
+    assert.equal(calls, 0);
+    assert.deepEqual(feedQuietVenues.get('Soda Bar'), ['https://dice.fm/venue/soda-bar-x']);
+    assert.equal(feedQuietSites.get('https://dice.fm/venue/club-y'), 'Club Y');
+    assert.equal(feedFailedVenues.size, 0);
+  } finally { globalThis.fetch = realFetch; feedQuietVenues.clear(); feedQuietSites.clear(); }
 });
