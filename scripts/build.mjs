@@ -38,8 +38,8 @@
  *   injectVenue(t, g)   → a home game's ground (default t.inject.venue || t.venue || g.venue)
  *   feedUrlOld          the live feed's address before here.events, read when the current one fails
  *   soldoutUrl          a second soldout.json laid over the one every site shares (SOLDOUT_URL below, written by
- *                       here-core's tools/soldout/run.sh): a URL (Seattle reads lqa's, for the clubs' away
- *                       games), or '' for this repo's own scripts/data/soldout.json (lqa)
+ *                       here-core's tools/soldout/run.sh): a URL, or '' for this repo's own
+ *                       scripts/data/soldout.json
  *   moreFeeds(merged)   → [[file, rows, calname], …]: extra subscribe feeds written beside the filtered ones (lqa's no-movies)
  */
 import { writeFileSync, readFileSync } from 'node:fs';
@@ -65,6 +65,7 @@ const ICS_OUT = new URL('../site/events.ics', import.meta.url);
 export const WINDOW_DAYS = 365;
 const ARCHIVE_OUT = new URL('../events-archive.json', import.meta.url); // repo root, ignored; the workflow commits it to the archive branch
 const LINKS_OUT = new URL('../links-checked.json', import.meta.url); // repo root, ignored; the workflow commits it to the archive branch
+const SITE_HOST = (() => { try { return new URL(CITY.site).host; } catch { return ''; } })();
 const SOLDOUT_URL = 'https://raw.githubusercontent.com/sfosdal/here-core/soldout/soldout.json'; // the sold-out checker's answers for every site (tools/soldout/run.sh)
 const MAX_EVENTS = 4000; // sanity cap on the UPCOMING rows (merge.mjs capUpcoming): past events are never trimmed
 
@@ -333,8 +334,8 @@ export async function build(cfg = {}) {
   // when the box office has nothing left. One file for every site (SOLDOUT_URL: here-core's `soldout` branch,
   // written from a Mac by tools/soldout/run.sh, keyed by event id).
   try {
-    // the shared file first, then the city's own on top (its answers win): `soldoutUrl` a URL (Seattle: lqa's file,
-    // for the clubs' away games), or '' for this repo's scripts/data/soldout.json (lqa). A file that cannot be
+    // the shared file first, then the city's own on top (its answers win): `soldoutUrl` a URL, or '' for this
+    // repo's scripts/data/soldout.json. A file that cannot be
     // read says nothing; the other still counts. Never a copy here, which froze on 2026-10-15 and kept calling
     // games sold out (Kraken–Red Wings, 2026-10-20).
     const readUrl = async (url) => {
@@ -369,7 +370,8 @@ export async function build(cfg = {}) {
     let a = 0;
     for (const r of Object.values(so.events || {})) {
       if (!r.away || !r.club || !/^(available|soldout)$/.test(r.status) || /half price|\bpromo\b|\bpresale\b/i.test(r.name || '')) continue; // a promo's own listing ("HALF PRICE: …") never speaks for the game
-      const g = (seasons[r.club] || []).find((x) => !x.home && x.date === r.date);
+      const club = r.for ? (r.for.find((f) => f.site === SITE_HOST) || {}).club : r.club; // the shared file names each site's own club slug; an older file one club
+      const g = club && (seasons[club] || []).find((x) => !x.home && x.date === r.date);
       if (!g) continue;
       const out = r.status === 'soldout';
       g.tickets = { box: out ? 0 : (r.primary == null ? null : r.primary), resale: r.resale || 0, checked: r.checked };

@@ -26,7 +26,10 @@
 //       # events.json (its Ticketmaster and TicketWeb links in the next SOLDOUT_DAYS days, 45 by default), not
 //       # from city.js and Discovery, so no key is needed; one file keyed by event id answers for every site.
 //       # SOLDOUT_BUDGET_MIN stops the browser after that many minutes: the events longest unasked go first,
-//       # so run after run works round the whole list, and the rest keep their last answers. No away games.
+//       # so run after run works round the whole list, and the rest keep their last answers.
+//       # A site's own checked venues (soldOut 'tm' or 'ticketweb' in its city.js) are looked at SOLDOUT_FAR_DAYS
+//       # ahead (90), and the sites in SOLDOUT_AWAY_SITES (hosts) have their clubs' away games found too
+//       # (TICKETMASTER_API_KEY from .env, the site's own city.js and teams.json): what lqa-events' own job did.
 //       # drive a Chrome that is already running with --remote-debugging-port
 //       # (e.g. the Chromium-on-Xvfb container in docker/soldout-browser/)
 //       # instead of launching one here
@@ -37,6 +40,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { spawn } from 'node:child_process';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { readTicketWeb, ticketWebId } from './ticketweb.mjs';
 import { CITY } from './badges.mjs';
@@ -45,6 +49,8 @@ import { tmFetch } from './tm-fetch.mjs'; // paced, and a 429, 5xx or dropped co
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FEEDS = (process.env.SOLDOUT_FEEDS || '').split(',').map((s) => s.trim()).filter(Boolean).map((s) => s.replace(/\/?$/, '/')); // feed mode: these sites' live feeds are the list
 const FEED_DAYS = Number(process.env.SOLDOUT_DAYS) || 45;
+const FAR_DAYS = Number(process.env.SOLDOUT_FAR_DAYS) || 90; // a site's own checked venues: three months ahead (400 until 2026-12-04: a round of the list took ~1.4 days)
+const AWAY_SITES = new Set((process.env.SOLDOUT_AWAY_SITES || '').split(/[\s,]+/).filter(Boolean));
 const BUDGET_MS = (Number(process.env.SOLDOUT_BUDGET_MIN) || 0) * 60000;
 const OUT = process.env.SOLDOUT_OUT ? path.resolve(process.env.SOLDOUT_OUT) : path.join(ROOT, 'scripts', 'data', 'soldout.json'); // committed — the build (fetch-events.mjs) stamps it onto the feed
 // The venues checked (city.js): soldOut 'tm' = Ticketmaster event pages
@@ -107,15 +113,13 @@ async function listEvents(venues = VENUES, idOf = (url) => { const m = (url || '
   return out;
 }
 
-async function listAwayGames() {
+async function listAwayGames({ clubs = CLUBS, teams = null, ours = new Set(VENUES.map((v) => v.id)), site = null } = {}) {
   const out = [];
-  let teams;
-  try { teams = JSON.parse(fs.readFileSync(path.join(ROOT, 'site', 'teams.json'), 'utf8')).teams || {}; } catch { return out; }
+  if (!teams) { try { teams = JSON.parse(fs.readFileSync(path.join(ROOT, 'site', 'teams.json'), 'utf8')).teams || {}; } catch { return out; } }
   const today = new Date(), until = new Date(today.getTime() + AWAY_DAYS * 864e5);
   const ymd = (d) => d.toISOString().slice(0, 10);
   const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  const ours = new Set(VENUES.map((v) => v.id));
-  for (const [slug, name] of Object.entries(CLUBS)) {
+  for (const [slug, name] of Object.entries(clubs)) {
     const games = (teams[slug] || []).filter((g) => !g.home && g.date >= ymd(today) && g.date <= ymd(until));
     if (!games.length) continue;
     let evs = [];
@@ -137,7 +141,7 @@ async function listAwayGames() {
       if (!m) continue; // not listed, or resale only
       const status = e.dates.status && e.dates.status.code, start = e.sales && e.sales.public && e.sales.public.startDateTime;
       const venue = (((e._embedded || {}).venues || [])[0] || {}).name || g.venue;
-      out.push({ id: m[1].toUpperCase(), url: e.url, name: e.name, date: g.date, venue, status, onsale: status === 'onsale' && start && Date.parse(start) <= Date.now(), club: slug, away: true });
+      out.push({ id: m[1].toUpperCase(), url: e.url, name: e.name, date: g.date, venue, status, onsale: status === 'onsale' && start && Date.parse(start) <= Date.now(), club: slug, away: true, ...(site ? { for: [{ site, club: slug }] } : {}) });
     }
   }
   return out;
@@ -253,15 +257,19 @@ async function checkTicketWeb(ev) {
 // ---- feed mode: every site's own list, as published ----
 async function listFeedEvents() {
   const out = new Map();
-  const today = new Date().toISOString().slice(0, 10), last = new Date(Date.now() + FEED_DAYS * 864e5).toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10), last = new Date(Date.now() + FEED_DAYS * 864e5).toISOString().slice(0, 10), far = new Date(Date.now() + FAR_DAYS * 864e5).toISOString().slice(0, 10);
+  const awayFound = [];
   for (const site of FEEDS) {
+    const host = new URL(site).host;
+    const city = await siteCity(site);
+    const farVenues = new Set(city ? Object.entries(city.venues || {}).filter(([, v]) => v.tm && /^(tm|ticketweb)$/.test(v.soldOut || '')).map(([label]) => label) : []);
     try {
       const r = await fetch(site + 'events.json', { cache: 'no-store', signal: AbortSignal.timeout(30000) });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const feed = await r.json();
       let n = 0;
       for (const e of feed.events || []) {
-        if (!e.url || !e.date || e.date < today || e.date > last || SKIP.test(e.title || '')) continue;
+        if (!e.url || !e.date || e.date < today || e.date > (farVenues.has(e.venue) ? far : last) || SKIP.test(e.title || '')) continue;
         const m = e.url.match(/(?:ticketmaster|livenation)\.[a-z.]+\/.*\/event\/([0-9A-F]{16})/i), twId = ticketWebId(e.url);
         const id = m ? m[1].toUpperCase() : twId ? 'TW' + twId : null;
         if (!id || out.has(id)) continue;
@@ -269,6 +277,18 @@ async function listFeedEvents() {
       }
       console.log(`${site} ${n} events`);
     } catch (err) { console.warn(site, 'feed not read:', err.message); listFailed = true; }
+    if (!AWAY_SITES.has(host)) continue;
+    if (!KEY || !city) { console.warn(site, 'away games not listed:', !KEY ? 'no TICKETMASTER_API_KEY' : 'city.js not read'); listFailed = true; continue; }
+    try {
+      const r = await fetch(site + 'teams.json', { cache: 'no-store', signal: AbortSignal.timeout(30000) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const teams = (await r.json()).teams || {};
+      const clubs = Object.fromEntries((city.teams || []).filter((t) => t.club).map((t) => [t.slug, t.club]));
+      const ours = new Set(Object.values(city.venues || {}).filter((v) => v.tm).map((v) => v.tm.id));
+      const found = await listAwayGames({ clubs, teams, ours, site: host });
+      console.log(`${site} ${found.length} away games`);
+      awayFound.push(...found);
+    } catch (err) { console.warn(site, 'away games not listed:', err.message); listFailed = true; }
   }
   // events another checker already answers for (lqa-events' own job: its file's ids), left to it
   if (process.env.SOLDOUT_SKIP_URL) {
@@ -278,25 +298,42 @@ async function listFeedEvents() {
       console.log(`${n} events left to ${process.env.SOLDOUT_SKIP_URL}`);
     } catch (err) { console.warn('skip list not read:', err.message); }
   }
+  for (const a of awayFound) { // one record an event: a game that is also a home event somewhere, or two sites' clubs' same game, carries every site's club
+    const e = out.get(a.id);
+    if (!e) { out.set(a.id, a); continue; }
+    e.for = (e.for || []).concat(a.for);
+    if (!e.away) Object.assign(e, { away: true, club: a.club });
+  }
   return [...out.values()];
+}
+
+async function siteCity(site) { // the site's own city.js, as served: its venues, clubs and words
+  try {
+    const r = await fetch(site + 'city.js', { cache: 'no-store', signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const ctx = vm.createContext({});
+    vm.runInContext(await r.text(), ctx, { timeout: 5000 });
+    return ctx.LQACity || null;
+  } catch (err) { console.warn(site, 'city.js not read:', err.message); return null; }
 }
 
 const feedEvents = FEEDS.length ? await listFeedEvents() : null;
 const home = feedEvents ? feedEvents.filter((e) => !/^TW/.test(e.id)) : await listEvents(), tw = feedEvents ? feedEvents.filter((e) => /^TW/.test(e.id)) : await listEvents(TICKETWEB, (url) => { const id = ticketWebId(url); return id && 'TW' + id; }), away = feedEvents ? [] : await listAwayGames();
 const events = home.concat(tw, away.filter((a) => !home.some((h) => h.id === a.id)));
 if (process.argv.includes('--list')) { // just the list, no browser: what a run would check
-  for (const e of events) console.log(`${e.date}  ${e.away ? 'AWAY ' + e.club.padEnd(9) : 'home '.padEnd(14)} ${e.onsale ? 'onsale ' : (e.status || '?').padEnd(7)} ${e.name.slice(0, 50).padEnd(50)} ${e.venue}`);
+  for (const e of events) console.log(`${e.id.padEnd(18)} ${e.date}  ${e.away ? 'AWAY ' + e.club.padEnd(9) : 'home '.padEnd(14)} ${e.onsale ? 'onsale ' : (e.status || '?').padEnd(7)} ${e.name.slice(0, 50).padEnd(50)} ${e.venue}`);
   process.exit(0);
 }
 const onlyAway = process.argv.includes('--away'), onlyTw = process.argv.includes('--ticketweb'); // just the away games / just the TicketWeb rooms (a partial run keeps the rest of the last one)
 const isTw = (e) => /^TW\d+$/.test(e.id);
 const todo = onlyTw ? [] : events.filter((e) => e.onsale && !isTw(e) && (!onlyAway || e.away)).slice(0, limit || undefined); // the browser's list
 const todoTw = onlyAway ? [] : events.filter((e) => e.onsale && isTw(e));
-console.log(`${home.length} events at ${VENUES.length} venues + ${tw.length} at ${TICKETWEB.length} TicketWeb room${TICKETWEB.length === 1 ? '' : 's'} + ${away.length} away games, ${events.filter((e) => e.onsale).length} on sale, checking ${todo.length} in the browser and ${todoTw.length} by fetch`);
+console.log(`${home.length} events at ${VENUES.length} venues + ${tw.length} at ${TICKETWEB.length} TicketWeb room${TICKETWEB.length === 1 ? '' : 's'} + ${events.filter((e) => e.away).length} away games, ${events.filter((e) => e.onsale).length} on sale, checking ${todo.length} in the browser and ${todoTw.length} by fetch`);
 const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')).events || {} : {};
 const asked = (e) => (prev[e.id] && (prev[e.id].tried || prev[e.id].checked)) || '';
 if (feedEvents) todo.sort((a, b) => asked(a).localeCompare(asked(b)) || a.date.localeCompare(b.date)); // never asked first, then the longest unasked; the soonest first among equals
 const results = {};
+function awayTag(ev) { return ev.away ? { club: ev.club, away: true, ...(ev.for ? { for: ev.for } : {}) } : {}; }
 function record(ev, res, t0) {
   // a run that saw nothing (the page gave no answer, or nothing either way)
   // doesn't erase a real answer from the run before: keep it, with its own
@@ -304,9 +341,9 @@ function record(ev, res, t0) {
   const last = prev[ev.id];
   if (/^(none|unknown)$/.test(res.status) && last && /^(available|soldout)$/.test(last.status)) {
     res = { ...last, note: `kept from ${last.checked.slice(0, 10)}: this run ${res.status}${res.note ? ' (' + res.note + ')' : ''}` };
-    results[ev.id] = { ...res, name: ev.name, date: ev.date, venue: ev.venue, ...(ev.away ? { club: ev.club, away: true } : {}), ...(feedEvents ? { tried: new Date().toISOString() } : {}) };
+    results[ev.id] = { ...res, name: ev.name, date: ev.date, venue: ev.venue, ...awayTag(ev), ...(feedEvents ? { tried: new Date().toISOString() } : {}) };
   } else {
-    results[ev.id] = { ...res, name: ev.name, date: ev.date, venue: ev.venue, ...(ev.away ? { club: ev.club, away: true } : {}), checked: new Date().toISOString() };
+    results[ev.id] = { ...res, name: ev.name, date: ev.date, venue: ev.venue, ...awayTag(ev), checked: new Date().toISOString() };
   }
   console.log(`${ev.date}  ${ev.name.slice(0, 44).padEnd(44)}  ${res.status.padEnd(9)} primary ${String(res.primary ?? '-').padStart(5)}  resale ${String(res.resale ?? '-').padStart(5)}  ${res.note || ''}  (${Date.now() - t0}ms)`);
 }
@@ -344,7 +381,7 @@ try {
 } finally {
   if (chrome) chrome.kill();
 }
-for (const ev of events) if (!ev.onsale) results[ev.id] = { status: 'presale', name: ev.name, date: ev.date, venue: ev.venue, ...(ev.away ? { club: ev.club, away: true } : {}), checked: new Date().toISOString() }; // not yet on public sale: nothing to be sold out of
+for (const ev of events) if (!ev.onsale) results[ev.id] = { status: 'presale', name: ev.name, date: ev.date, venue: ev.venue, ...awayTag(ev), checked: new Date().toISOString() }; // not yet on public sale: nothing to be sold out of
 if (listFailed) console.log('a Discovery list read failed — the events it could not list keep the last run\'s answers');
 if (limit || onlyAway || onlyTw || aborted || listFailed || budgetHit || feedEvents) { // a partial run keeps the rest of the last one; feed mode always does, and lets go of the days gone by
   const today = new Date().toISOString().slice(0, 10);
