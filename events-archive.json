@@ -1271,6 +1271,70 @@
    "time": "19:30",
    "url": "https://proartsmaui.org/event/makahiki-dec-4-2026/",
    "type": "arts"
+  },
+  {
+   "venue": "Pacific Whale Foundation",
+   "title": "Whale Season Kickoff Cleanup: Stable Road Beach",
+   "date": "2026-12-05",
+   "time": "",
+   "url": "https://pacificwhale.org/event/whale-season-kickoff-cleanup/",
+   "type": "community"
+  },
+  {
+   "venue": "Da Playground",
+   "title": "Beico x Cartagena",
+   "date": "2026-12-05",
+   "time": "",
+   "url": "https://www.daplaygroundmaui.com/products/beico-x-cartagena",
+   "type": "concert"
+  },
+  {
+   "venue": "Haleakalā National Park",
+   "title": "Hosmer Hike",
+   "date": "2026-12-05",
+   "time": "10:00",
+   "url": "https://www.nps.gov/planyourvisit/event-details.htm?id=147806",
+   "type": "community"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Lahaina Hula Show",
+   "date": "2026-12-05",
+   "time": "11:00",
+   "url": "https://lahainacannerymall.com/event/lahaina-hula-show-6/",
+   "type": "community"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "Makali’i Rising",
+   "date": "2026-12-05",
+   "time": "16:00",
+   "url": "https://proartsmaui.org/event/makahiki-dec-5-2026-4pm/",
+   "type": "arts"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "The Band Before Time",
+   "date": "2026-12-05",
+   "time": "17:30",
+   "url": "https://lahainacannerymall.com/event/the-band-before-time/",
+   "type": "concert"
+  },
+  {
+   "venue": "Maui Arts & Cultural Center",
+   "title": "IRATION",
+   "date": "2026-12-05",
+   "time": "18:00",
+   "url": "https://mauiarts.org/show-details/iration2026",
+   "type": "arts"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "Makali’i Rising",
+   "date": "2026-12-05",
+   "time": "19:30",
+   "url": "https://proartsmaui.org/event/makahiki-dec-5-2026-730pm/",
+   "type": "arts"
   }
  ]
 }
