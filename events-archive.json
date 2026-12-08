@@ -1399,6 +1399,38 @@
    "time": "19:00",
    "url": "https://proartsmaui.org/event/magic-in-paradise-dec-6-2026/",
    "type": "arts"
+  },
+  {
+   "venue": "Haleakalā National Park",
+   "title": "Hosmer Hike",
+   "date": "2026-12-07",
+   "time": "10:00",
+   "url": "https://www.nps.gov/planyourvisit/event-details.htm?id=147808",
+   "type": "community"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Cowboys vs Seawhawks",
+   "date": "2026-12-07",
+   "time": "15:15",
+   "url": "https://lahainacannerymall.com/event/cowboys-vs-seawhawks/",
+   "type": "community"
+  },
+  {
+   "venue": "Lānaʻi Culture & Heritage Center",
+   "title": "Stewardship Program Public Meeting",
+   "date": "2026-12-07",
+   "time": "17:00",
+   "url": "https://lanaichc.org/event/lana%ca%bbi-community-stewardship-hunting-meeting/",
+   "type": "community"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "Book Launch of ‘Ike ‘Ia: Māhū and LGBTQIA+ Lives and Histories in West Maui​",
+   "date": "2026-12-07",
+   "time": "17:30",
+   "url": "https://proartsmaui.org/event/17543/",
+   "type": "arts"
   }
  ]
 }
