@@ -1519,6 +1519,54 @@
    "time": "19:30",
    "url": "https://proartsmaui.org/event/makahiki-dec-10-2026/",
    "type": "arts"
+  },
+  {
+   "venue": "Da Playground",
+   "title": "YELLOWMAN",
+   "date": "2026-12-11",
+   "time": "",
+   "url": "https://www.daplaygroundmaui.com/products/yellowman-1",
+   "type": "concert"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "A Roots School Production: Superheroes",
+   "date": "2026-12-11",
+   "time": "12:00",
+   "url": "https://proartsmaui.org/event/a-roots-school-production-superheroes-dec-11-2026/",
+   "type": "arts"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Ocean Tones Collective",
+   "date": "2026-12-11",
+   "time": "17:30",
+   "url": "https://lahainacannerymall.com/event/ocean-tones-collective-2/",
+   "type": "concert"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "Makali’i Rising",
+   "date": "2026-12-11",
+   "time": "19:30",
+   "url": "https://proartsmaui.org/event/makahiki-dec-11-2026/",
+   "type": "arts"
+  },
+  {
+   "venue": "Mulligans on the Blue",
+   "title": "Marty Feraʻs Maui Midnight Band",
+   "date": "2026-12-11",
+   "time": "19:30",
+   "url": "https://events.ticketleap.com/tickets/aloha/maui-midnight-band",
+   "type": "concert"
+  },
+  {
+   "venue": "Maui Arts & Cultural Center",
+   "title": "Whose Live Anyway?",
+   "date": "2026-12-11",
+   "time": "19:30",
+   "url": "https://mauiarts.org/show-details/whose-live-anyway2026",
+   "type": "arts"
   }
  ]
 }
