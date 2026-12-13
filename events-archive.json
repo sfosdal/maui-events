@@ -1567,6 +1567,94 @@
    "time": "19:30",
    "url": "https://mauiarts.org/show-details/whose-live-anyway2026",
    "type": "arts"
+  },
+  {
+   "venue": "Da Playground",
+   "title": "House Party",
+   "date": "2026-12-12",
+   "time": "",
+   "url": "https://www.daplaygroundmaui.com/products/corbin-glover-electro-house-party",
+   "type": "concert"
+  },
+  {
+   "venue": "Haleakalā National Park",
+   "title": "Hosmer Hike",
+   "date": "2026-12-12",
+   "time": "10:00",
+   "url": "https://www.nps.gov/planyourvisit/event-details.htm?id=147811",
+   "type": "community"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Wavvy",
+   "date": "2026-12-12",
+   "time": "11:00",
+   "url": "https://lahainacannerymall.com/event/wavvy-2/",
+   "type": "community"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Lahaina Hula Show",
+   "date": "2026-12-12",
+   "time": "13:00",
+   "url": "https://lahainacannerymall.com/event/lahaina-hula-show-7/",
+   "type": "community"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "A Roots School Production: Superheroes",
+   "date": "2026-12-12",
+   "time": "14:00",
+   "url": "https://proartsmaui.org/event/a-roots-school-production-superheroes-dec-12-2026/",
+   "type": "arts"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Ka Leiali’i Serenaders",
+   "date": "2026-12-12",
+   "time": "14:00",
+   "url": "https://lahainacannerymall.com/event/ka-leialii-serenaders-2/",
+   "type": "community"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Dicarpio Band",
+   "date": "2026-12-12",
+   "time": "17:30",
+   "url": "https://lahainacannerymall.com/event/dicarpio-band-2/",
+   "type": "concert"
+  },
+  {
+   "venue": "Maui Arts & Cultural Center",
+   "title": "Alexander Academy Presents The Nutcracker Ballet",
+   "date": "2026-12-12",
+   "time": "18:30",
+   "url": "https://mauiarts.org/show-details/alexander-academy-presents-the-nutcracker-ballet",
+   "type": "arts"
+  },
+  {
+   "venue": "Mulligans on the Blue",
+   "title": "Jamie Lawrence",
+   "date": "2026-12-12",
+   "time": "19:00",
+   "url": "https://mulligansontheblue.com/event/jamie-lawrence-4/",
+   "type": "concert"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "Makali’i Rising",
+   "date": "2026-12-12",
+   "time": "19:30",
+   "url": "https://proartsmaui.org/event/makahiki-dec-12-2026/",
+   "type": "arts"
+  },
+  {
+   "venue": "Maui Arts & Cultural Center",
+   "title": "Jiaoying Summers",
+   "date": "2026-12-12",
+   "time": "19:30",
+   "url": "https://mauiarts.org/show-details/jiaoying-summers",
+   "type": "arts"
   }
  ]
 }
