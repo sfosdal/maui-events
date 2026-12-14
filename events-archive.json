@@ -1655,6 +1655,62 @@
    "time": "19:30",
    "url": "https://mauiarts.org/show-details/jiaoying-summers",
    "type": "arts"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "NFL Watch Parties",
+   "date": "2026-12-13",
+   "time": "08:00",
+   "url": "https://lahainacannerymall.com/event/nfl-watch-parties-5/",
+   "type": "community"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "Makali’i Rising",
+   "date": "2026-12-13",
+   "time": "14:00",
+   "url": "https://proartsmaui.org/event/makahiki-dec-13-2026/",
+   "type": "arts"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Maui Music Mission",
+   "date": "2026-12-13",
+   "time": "14:30",
+   "url": "https://lahainacannerymall.com/event/maui-music-mission-2/",
+   "type": "community"
+  },
+  {
+   "venue": "Mulligans on the Blue",
+   "title": "Island Soul Band",
+   "date": "2026-12-13",
+   "time": "17:00",
+   "url": "https://mulligansontheblue.com/event/island-soul-band-100/",
+   "type": "concert"
+  },
+  {
+   "venue": "Haleakalā National Park",
+   "title": "Night Sky Program",
+   "date": "2026-12-13",
+   "time": "18:30",
+   "url": "https://www.nps.gov/planyourvisit/event-details.htm?id=148006",
+   "type": "community"
+  },
+  {
+   "venue": "Maui Arts & Cultural Center",
+   "title": "Alexander Academy Presents The Nutcracker Ballet",
+   "date": "2026-12-13",
+   "time": "18:30",
+   "url": "https://mauiarts.org/show-details/alexander-academy-presents-the-nutcracker-ballet",
+   "type": "arts"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "Gathering of the Eagles (Esqalph etse Kwelengsen)",
+   "date": "2026-12-13",
+   "time": "19:00",
+   "url": "https://proartsmaui.org/event/gathering-of-the-eagles-esqalph-etse-kwelengsen/",
+   "type": "arts"
   }
  ]
 }
