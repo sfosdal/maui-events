@@ -1711,6 +1711,30 @@
    "time": "19:00",
    "url": "https://proartsmaui.org/event/gathering-of-the-eagles-esqalph-etse-kwelengsen/",
    "type": "arts"
+  },
+  {
+   "venue": "ʻĪao Theater",
+   "title": "December One night Only",
+   "date": "2026-12-14",
+   "time": "",
+   "url": "https://www.mauionstage.com/",
+   "type": "arts"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Kalama Intermediate Ukulele Band and Hula",
+   "date": "2026-12-14",
+   "time": "08:00",
+   "url": "https://lahainacannerymall.com/event/kalama-intermediate-ukulele-band-and-hula/",
+   "type": "community"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Steelers vs Jaguars",
+   "date": "2026-12-14",
+   "time": "15:15",
+   "url": "https://lahainacannerymall.com/event/steelers-vs-jaguars-2/",
+   "type": "community"
   }
  ]
 }
