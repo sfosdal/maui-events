@@ -289,7 +289,7 @@
   function venuePool() { return state.venues.length ? state.venues : Object.keys(CITY.venues).filter(function (v) { return CITY.venues[v].type !== 'bar'; }); }
   function bigHere(v) { return v !== CITY.groundsVenue && (VENUE_CAPACITY[v] || 0) >= BIG_NIGHT_SEATS; }
   function parkingVenue(v) { return bigHere(v) && venueArea(v) !== 'town'; }
-  function crowdVenue(v) { return bigHere(v) && (CITY.venues[v] || {}).type !== 'expo' && (venueArea(v) !== 'town' || VENUE_CAPACITY[v] >= CROWD_SEATS || !!LQAFilter.VENUE_FESTIVAL[v]); }
+  function crowdVenue(v) { return (CITY.venues[v] || {}).crowds === true || (bigHere(v) && (CITY.venues[v] || {}).type !== 'expo' && (venueArea(v) !== 'town' || VENUE_CAPACITY[v] >= CROWD_SEATS || !!LQAFilter.VENUE_FESTIVAL[v])); }
   function presetByKey(k) { return PRESETS.filter(function (p) { return p.key === k; })[0]; }
   function homeFor(pool) {
     var h = presetByKey(CITY.defaultPreset || 'crowds') || presetByKey('default');
