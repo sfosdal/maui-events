@@ -135,3 +135,19 @@ export function memberRings(members) {
 
 export const fmt = v => (Math.round(v * 10) / 10).toString();
 export function pathOf(ring, closed = true) { return ring.map((p, i) => (i ? 'L' : 'M') + fmt(p[0]) + ' ' + fmt(p[1])).join('') + (closed ? 'Z' : ''); }
+export const STAY_KINDS = ['hotel', 'motel', 'guest_house', 'chalet', 'hostel', 'apartment', 'camp_site'];
+export function stayPlaces(elements, px, frame) {
+  const seen = new Set(), out = [];
+  for (const e of elements) {
+    const t = e.tags || {}, name = (t.name || '').trim(), url = (t.website || t['contact:website'] || t.url || '').trim().split(/\s*;\s*/)[0];
+    const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
+    if (!name || !/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url) || !STAY_KINDS.includes(t.tourism) || lat == null || lon == null) continue;
+    const [x, y] = px([lon, lat]);
+    if (frame && (x < 0 || x > frame.w || y < 0 || y > frame.h)) continue;
+    const key = name.toLowerCase() + '|' + Math.round(x) + ',' + Math.round(y);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ name, kind: t.tourism, url, xy: [+fmt(x), +fmt(y)] });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { stitch, simplify, boundaryT, cornersBetween, clipPolyline, seaRings, signedArea, memberRings } from './local-map-geom.mjs';
+import { stitch, simplify, boundaryT, cornersBetween, clipPolyline, seaRings, signedArea, memberRings, stayPlaces } from './local-map-geom.mjs';
 
 const R = { x0: 0, y0: 0, x1: 100, y1: 50 };
 
@@ -68,4 +68,22 @@ test('memberRings assembles a multipolygon relation from its member ways', () =>
     { role: 'inner', nodes: [5, 6, 7, 5], pts: [[2, 2], [4, 2], [4, 4], [2, 2]] },
   ]);
   assert.equal(rings.length, 2);
+});
+
+test('stayPlaces keeps named places to stay that have their own website, inside the frame, once each', () => {
+  const px = ([lon, lat]) => [lon * 10, lat * 10];
+  const places = stayPlaces([
+    { type: 'node', lat: 2, lon: 3, tags: { tourism: 'hotel', name: 'Linderhof Inn', website: 'http://www.linderhof.com/' } },
+    { type: 'way', center: { lat: 1, lon: 1 }, tags: { tourism: 'guest_house', name: 'Alpine House', 'contact:website': 'https://alpine.example; https://other.example' } },
+    { type: 'node', lat: 2, lon: 3, tags: { tourism: 'hotel', name: 'Linderhof Inn', website: 'http://www.linderhof.com/' } },
+    { type: 'node', lat: 4, lon: 4, tags: { tourism: 'hotel', name: 'No Site Inn' } },
+    { type: 'node', lat: 4, lon: 4, tags: { tourism: 'hotel', website: 'https://nameless.example' } },
+    { type: 'node', lat: 4, lon: 4, tags: { tourism: 'museum', name: 'A Museum', website: 'https://museum.example' } },
+    { type: 'node', lat: 4, lon: 4, tags: { tourism: 'motel', name: 'Bad Link Motel', website: 'www.badlink.example' } },
+    { type: 'node', lat: 90, lon: 4, tags: { tourism: 'motel', name: 'Far Motel', website: 'https://far.example' } },
+  ], px, { w: 100, h: 100 });
+  assert.deepEqual(places, [
+    { name: 'Alpine House', kind: 'guest_house', url: 'https://alpine.example', xy: [10, 10] },
+    { name: 'Linderhof Inn', kind: 'hotel', url: 'http://www.linderhof.com/', xy: [30, 20] },
+  ]);
 });

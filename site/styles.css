@@ -1824,6 +1824,10 @@ body.sheet-open { overflow: hidden; }
   .ev .time.t-clock { min-width: 5rem; }
   .t-big { font-size: 1.6rem; }
   .day-events { gap: .5rem; }
+  .ev-title { font-size: 1.1rem; }
+  .date-rail .dmeta, .series-n, .ev-tix, .ev-watch, .ev-stage, .ev-note, .updated { font-size: .8125rem; }
+  .updated { letter-spacing: .03em; }
+  .mb-wdays { font-size: .75rem; }
 }
 
 /* ---- print: the season calendar as a poster (the PDF chip) ---- */
@@ -2029,6 +2033,11 @@ html.map-open .agenda, html.map-open .cal-toggle, html.map-open #calToday, html.
 .lm-pin.is-city circle { opacity: .78; } /* the rest of the city on a neighbourhood map: a shade quieter than the neighbourhood's own rooms */
 .lm-pin.is-city .lm-name { font-weight: 500; fill: var(--ink-soft); }
 .lm-pin.is-group .lm-name { font-weight: 700; }
+.lm-stay { cursor: pointer; outline: none; }
+.lm-stay rect { fill: var(--ink-soft); stroke: var(--mist); stroke-width: calc(var(--u, 1) * 1.4); }
+.lm-stay path { fill: none; stroke: var(--mist); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.lm-stay:hover rect, .lm-stay:focus-visible rect, .lm-stay.is-open rect { fill: var(--ink); }
+.lm-zoom button[data-z="stay"] { margin-top: .3rem; }
 /* a group's card: one row a venue, folded like a reddit thread — [+] opens its next events under a thread line, [–] folds them */
 .lm-pop .lm-tree { margin: 0 0 .3rem; }
 .lm-pop .lm-branch + .lm-branch { border-top: 1px solid var(--line); }
