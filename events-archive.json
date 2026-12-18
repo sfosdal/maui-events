@@ -1775,6 +1775,54 @@
    "time": "19:00",
    "url": "https://proartsmaui.org/event/john-cruz-island-style-series-dec-16-2026/",
    "type": "concert"
+  },
+  {
+   "venue": "Haleakalā National Park",
+   "title": "Pueo Day",
+   "date": "2026-12-17",
+   "time": "12:30",
+   "url": "https://www.nps.gov/planyourvisit/event-details.htm?id=148005",
+   "type": "community"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Hula Lessons",
+   "date": "2026-12-17",
+   "time": "13:00",
+   "url": "https://lahainacannerymall.com/event/hula-lessons-5/",
+   "type": "community"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "49ers vs Chargers",
+   "date": "2026-12-17",
+   "time": "15:15",
+   "url": "https://lahainacannerymall.com/event/49ers-vs-chargers-2/",
+   "type": "community"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Kalama Intermediate Ukulele Band and Hula",
+   "date": "2026-12-17",
+   "time": "17:00",
+   "url": "https://lahainacannerymall.com/event/kalama-intermediate-ukulele-band-and-hula-2/",
+   "type": "community"
+  },
+  {
+   "venue": "Mulligans on the Blue",
+   "title": "Mulligans Magic Show",
+   "date": "2026-12-17",
+   "time": "18:30",
+   "url": "https://mulligansontheblue.com/event/mulligans-magic-show-95/",
+   "type": "concert"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "A Soulful Maui Holiday",
+   "date": "2026-12-17",
+   "time": "19:30",
+   "url": "https://proartsmaui.org/event/a-soulful-maui-holiday/",
+   "type": "concert"
   }
  ]
 }
