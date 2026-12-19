@@ -1823,6 +1823,62 @@
    "time": "19:30",
    "url": "https://proartsmaui.org/event/a-soulful-maui-holiday/",
    "type": "concert"
+  },
+  {
+   "venue": "Da Playground",
+   "title": "2000s Decades PARTY-NAUGHTY Or Nice!",
+   "date": "2026-12-18",
+   "time": "",
+   "url": "https://www.daplaygroundmaui.com/products/2000s-decades-party-4",
+   "type": "concert"
+  },
+  {
+   "venue": "Haleakalā National Park",
+   "title": "Hosmer Hike",
+   "date": "2026-12-18",
+   "time": "10:00",
+   "url": "https://www.nps.gov/planyourvisit/event-details.htm?id=148316",
+   "type": "community"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Festival of Harps",
+   "date": "2026-12-18",
+   "time": "16:30",
+   "url": "https://lahainacannerymall.com/event/festival-of-harps/",
+   "type": "community"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Kihei Sons",
+   "date": "2026-12-18",
+   "time": "18:00",
+   "url": "https://lahainacannerymall.com/event/kihei-sons-2/",
+   "type": "concert"
+  },
+  {
+   "venue": "Maui Arts & Cultural Center",
+   "title": "John Mulaney",
+   "date": "2026-12-18",
+   "time": "18:30",
+   "url": "https://mauiarts.org/show-details/john-mulaney",
+   "type": "arts"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "A Soulful Maui Holiday",
+   "date": "2026-12-18",
+   "time": "19:30",
+   "url": "https://proartsmaui.org/event/a-soulful-maui-holiday-dec-18-2026/",
+   "type": "concert"
+  },
+  {
+   "venue": "Maui Arts & Cultural Center",
+   "title": "Anthony Pfluke",
+   "date": "2026-12-18",
+   "time": "19:30",
+   "url": "https://mauiarts.org/show-details/anthony-pfluke_dec2026",
+   "type": "arts"
   }
  ]
 }
