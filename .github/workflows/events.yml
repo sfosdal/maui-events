@@ -1,0 +1,96 @@
+name: build & publish events
+
+on:
+  schedule:
+    - cron: '17 22 * * *'
+  workflow_dispatch:
+    inputs:
+      schedule:
+        description: 'test the noon gate: a cron line to act as (blank = just build)'
+        required: false
+        default: ''
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages-build
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: astral-sh/setup-uv@v6
+      - name: Test
+        run: node --test scripts/*.test.mjs
+      - name: Fetch & aggregate events
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+          ALLOW_NO_ARCHIVE: ${{ vars.ALLOW_NO_ARCHIVE }}
+        run: node scripts/fetch-events.mjs
+      - name: Full history of this branch (each page's Last revised date is the day git last saw it change)
+        run: git fetch --unshallow --no-tags origin "$GITHUB_REF" || true
+      - name: Sitemap, robots.txt and event structured data
+        run: node scripts/seo.mjs
+      - name: Keep the archive branch (every past event ever published)
+        env:
+          REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          set -e
+          dir=$(mktemp -d)
+          if ! git clone -q --depth 1 --branch archive "$REMOTE" "$dir" 2>/dev/null; then
+            echo "no archive branch yet — creating it"
+            git init -q -b archive "$dir"
+            git -C "$dir" remote add origin "$REMOTE"
+          fi
+          cp events-archive.json "$dir/"
+          if [ -f links-checked.json ]; then cp links-checked.json "$dir/"; fi
+          cd "$dir"
+          git add events-archive.json $( [ -f links-checked.json ] && echo links-checked.json )
+          if git diff --cached --quiet; then echo "archive unchanged"; exit 0; fi
+          n=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("events-archive.json")).events.length)')
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "Archive record: $n past events"
+          git push -q origin archive
+          echo "archive branch updated: $n past events"
+      - name: Stamp asset versions (cache busting)
+        run: sed -i "s/__V__/${GITHUB_SHA::12}/g" site/index.html site/advertise.html site/faq.html site/about.html site/sources.html site/how.html
+      - name: Strip every comment from the served files (the build fails if one is left)
+        run: node scripts/strip-comments.mjs site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Mail Steve about calls still failing after their retries (one issue, assigned to him; a mail only for a new failure; never fails the run)
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/failure-issue.mjs
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: IndexNow ping (Bing, DuckDuckGo, Yandex read it; Google does not)
+        continue-on-error: true
+        run: |
+          site="${{ steps.deployment.outputs.page_url }}"; host="${site#https://}"; host="${host%/}"
+          curl -sS -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' \
+            -d "{\"host\":\"$host\",\"key\":\"fe2ea473c89f46282202fd67297ff630\",\"urlList\":[\"$site\"]}" -o /dev/null -w "indexnow $host: HTTP %{http_code}\n"
