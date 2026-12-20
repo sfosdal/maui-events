@@ -1879,6 +1879,70 @@
    "time": "19:30",
    "url": "https://mauiarts.org/show-details/anthony-pfluke_dec2026",
    "type": "arts"
+  },
+  {
+   "venue": "Da Playground",
+   "title": "Fiesta Saturdays - Christmas Edition!",
+   "date": "2026-12-19",
+   "time": "",
+   "url": "https://www.daplaygroundmaui.com/products/fiesta-saturdays-christmas-edition",
+   "type": "concert"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Lahaina Hula Show",
+   "date": "2026-12-19",
+   "time": "11:00",
+   "url": "https://lahainacannerymall.com/event/lahaina-hula-show-8/",
+   "type": "community"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Magic Shows",
+   "date": "2026-12-19",
+   "time": "12:00",
+   "url": "https://lahainacannerymall.com/event/magic-shows-2/",
+   "type": "community"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "A Soulful Maui Holiday",
+   "date": "2026-12-19",
+   "time": "14:00",
+   "url": "https://proartsmaui.org/event/a-soulful-maui-holiday-dec-19-2026/",
+   "type": "concert"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Sunburn",
+   "date": "2026-12-19",
+   "time": "17:30",
+   "url": "https://lahainacannerymall.com/event/sunburn-2/",
+   "type": "concert"
+  },
+  {
+   "venue": "Mulligans on the Blue",
+   "title": "Chris Nevinʻs 50th Birthday Bash",
+   "date": "2026-12-19",
+   "time": "19:00",
+   "url": "https://mulligansontheblue.com/event/chris-nevin%ca%bbs-50th-birthday-bash/",
+   "type": "concert"
+  },
+  {
+   "venue": "Maui Arts & Cultural Center",
+   "title": "Hālau Nā Lei Kaumaka o Uka presents HĀNAU KE ALIʻI, A King is Born",
+   "date": "2026-12-19",
+   "time": "19:00",
+   "url": "https://mauiarts.org/show-details/halau-na-lei-kaumaka-o-uka-presents-hanau-ke-alii-a-king-is-born-2026",
+   "type": "arts"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "Irene Tu",
+   "date": "2026-12-19",
+   "time": "19:30",
+   "url": "https://proartsmaui.org/event/irene-tu-dec-19-2026/",
+   "type": "arts"
   }
  ]
 }
