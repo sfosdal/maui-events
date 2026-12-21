@@ -1943,6 +1943,62 @@
    "time": "19:30",
    "url": "https://proartsmaui.org/event/irene-tu-dec-19-2026/",
    "type": "arts"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "NFL Watch Parties",
+   "date": "2026-12-20",
+   "time": "08:00",
+   "url": "https://lahainacannerymall.com/event/nfl-watch-parties-6/",
+   "type": "community"
+  },
+  {
+   "venue": "Haleakalā National Park",
+   "title": "Hosmer Hike",
+   "date": "2026-12-20",
+   "time": "10:00",
+   "url": "https://www.nps.gov/planyourvisit/event-details.htm?id=148318",
+   "type": "community"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "A Soulful Maui Holiday",
+   "date": "2026-12-20",
+   "time": "14:00",
+   "url": "https://proartsmaui.org/event/a-soulful-maui-holiday-dec-20-2026/",
+   "type": "concert"
+  },
+  {
+   "venue": "Maui Arts & Cultural Center",
+   "title": "19th Annual Maui `Ukulele Festival",
+   "date": "2026-12-20",
+   "time": "14:00",
+   "url": "https://mauiarts.org/show-details/19th-annual-maui-ukulele-festival",
+   "type": "arts"
+  },
+  {
+   "venue": "Mulligans on the Blue",
+   "title": "Island Soul Band",
+   "date": "2026-12-20",
+   "time": "17:00",
+   "url": "https://mulligansontheblue.com/event/island-soul-band-96/",
+   "type": "concert"
+  },
+  {
+   "venue": "Haleakalā National Park",
+   "title": "Night Sky Program",
+   "date": "2026-12-20",
+   "time": "18:30",
+   "url": "https://www.nps.gov/planyourvisit/event-details.htm?id=148317",
+   "type": "community"
+  },
+  {
+   "venue": "ProArts Playhouse",
+   "title": "Magic in Paradise",
+   "date": "2026-12-20",
+   "time": "19:00",
+   "url": "https://proartsmaui.org/event/magic-in-paradise-dec-20-2026/",
+   "type": "arts"
   }
  ]
 }
