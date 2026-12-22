@@ -1999,6 +1999,22 @@
    "time": "19:00",
    "url": "https://proartsmaui.org/event/magic-in-paradise-dec-20-2026/",
    "type": "arts"
+  },
+  {
+   "venue": "Lahaina Cannery Mall",
+   "title": "Patriots vs Chiefs",
+   "date": "2026-12-21",
+   "time": "15:15",
+   "url": "https://lahainacannerymall.com/event/patriots-vs-chiefs-2/",
+   "type": "community"
+  },
+  {
+   "venue": "Haleakalā National Park",
+   "title": "Sketch the Moon in the Park After Dark",
+   "date": "2026-12-21",
+   "time": "18:30",
+   "url": "https://www.nps.gov/planyourvisit/event-details.htm?id=148319",
+   "type": "community"
   }
  ]
 }
