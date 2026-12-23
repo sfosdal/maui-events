@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeCallLog, QUIET, seasonAhead } from './failures.mjs';
-import { plan, keysIn, TITLE } from './failure-issue.mjs';
+import { plan, keysIn, TITLE, titleFor } from './failure-issue.mjs';
 
 const answers = (...seq) => { let n = 0; const calls = []; const f = async (url, init) => { calls.push(url); const a = seq[Math.min(n++, seq.length - 1)]; if (a instanceof Error) throw a; return { ok: a < 400, status: a }; }; f.calls = calls; return f; };
 const log = (f) => makeCallLog({ fetchImpl: f, sleep: async () => {}, waits: [1, 1] });
@@ -75,6 +75,14 @@ test('the issue: opened only when something fails; a comment (a mail) only for n
   const clear = plan([], { number: 7, body: more.edit }, { at: 't4' });
   assert.ok(!clear.comment && !clear.close); assert.deepEqual(keysIn(clear.edit), []); assert.match(clear.edit, /Nothing failing/);
   assert.ok(plan([a], { number: 7, body: clear.edit }).comment, 'failing again after a clear build is new again');
+});
+
+test('the issue title names the city when one repo builds many', () => {
+  const a = { key: 'https://a.org/x HTTP 406', count: 1 };
+  assert.equal(titleFor(''), TITLE, 'no city: the title the city repos use today');
+  assert.equal(titleFor('leavenworth'), `${TITLE}: leavenworth`);
+  assert.equal(plan([a], null, { at: 't1', city: 'leavenworth' }).open.title, `${TITLE}: leavenworth`);
+  assert.equal(plan([a], null, { at: 't1' }).open.title, TITLE);
 });
 
 test('failedHost: a host is failed only when a call to it is still failing after its retries', async () => {

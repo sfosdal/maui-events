@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 export const TITLE = 'Calls failing after retries';
+export const titleFor = (city) => (city ? `${TITLE}: ${city}` : TITLE);
 const MARK = /<!-- keys: (\[.*?\]) -->/s;
 const ASSIGNEE = 'sfosdal';
 
@@ -16,7 +17,7 @@ export const keysIn = (body) => { const m = MARK.exec(body || ''); try { return 
 
 export function plan(failures, issue, meta = {}) {
   const body = issueBody(failures, meta);
-  if (!issue) return failures.length ? { open: { title: TITLE, body, assignees: [ASSIGNEE] } } : {};
+  if (!issue) return failures.length ? { open: { title: titleFor(meta.city), body, assignees: [ASSIGNEE] } } : {};
   const known = new Set(keysIn(issue.body));
   const fresh = failures.filter((f) => !known.has(f.key));
   return {
@@ -26,7 +27,7 @@ export function plan(failures, issue, meta = {}) {
 }
 
 async function main() {
-  const { GITHUB_TOKEN: token, GITHUB_REPOSITORY: repo, GITHUB_SERVER_URL: server = 'https://github.com', GITHUB_RUN_ID: runId } = process.env;
+  const { GITHUB_TOKEN: token, GITHUB_REPOSITORY: repo, GITHUB_SERVER_URL: server = 'https://github.com', GITHUB_RUN_ID: runId, CITY: city = '' } = process.env;
   if (!token || !repo) { console.log('failure-issue: no GITHUB_TOKEN / GITHUB_REPOSITORY — nothing sent'); return; }
   let data;
   try { data = JSON.parse(readFileSync(process.argv[2] || 'failures.json', 'utf8')); }
@@ -37,8 +38,8 @@ async function main() {
     if (!r.ok) throw new Error(`${init.method || 'GET'} ${path} HTTP ${r.status}: ${(await r.text()).slice(0, 200)}`);
     return r.status === 204 ? null : r.json();
   };
-  const open = (await api(`/issues?state=open&creator=${encodeURIComponent('github-actions[bot]')}&per_page=100`)).find((i) => i.title === TITLE && !i.pull_request) || null;
-  const p = plan(failures, open, { at: data.at, runUrl: runId ? `${server}/${repo}/actions/runs/${runId}` : '' });
+  const open = (await api(`/issues?state=open&creator=${encodeURIComponent('github-actions[bot]')}&per_page=100`)).find((i) => i.title === titleFor(city) && !i.pull_request) || null;
+  const p = plan(failures, open, { at: data.at, city, runUrl: runId ? `${server}/${repo}/actions/runs/${runId}` : '' });
   if (p.open) { const i = await api('/issues', { method: 'POST', body: JSON.stringify(p.open) }); console.log(`failure-issue: opened #${i.number} (${failures.length} failing) — mailed`); return; }
   if (!open) { console.log('failure-issue: nothing failing, no issue open'); return; }
   await api(`/issues/${open.number}`, { method: 'PATCH', body: JSON.stringify({ body: p.edit }) });

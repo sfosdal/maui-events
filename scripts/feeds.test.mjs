@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mapTribeEvents, tribeType, feedSources, emptyListGate, spanishDates, parseTusboletosList, tusboletosTimes, decodeBody, parseJsonLdEvents, parseIcs, icsToTribeRows, ticketeraDates, parseTicketeraList, parseTicketeraDetail, pageRoom, icsStart, mapIcsFile, eventLinks, mapSquarespaceEvents, cardDates, parseCards, mapNpsEvents, cardClock, mapLocalistEvents, parseLudus, parseBoldtypeList, mapSpektrix, parseMecInit, parseMecCards, parseRssEvents, mapDicePage, popmenuSections, mapPopmenuEvents, feedFailedVenues, feedQuietVenues, feedQuietSites, PAUSED_KINDS } from './feeds.mjs';
+import { mapTribeEvents, tribeType, feedSources, emptyListGate, spanishDates, parseTusboletosList, tusboletosTimes, decodeBody, parseJsonLdEvents, parseIcs, icsToTribeRows, ticketeraDates, parseTicketeraList, parseTicketeraDetail, pageRoom, icsStart, mapIcsFile, eventLinks, mapSquarespaceEvents, cardDates, parseCards, mapNpsEvents, cardClock, mapLocalistEvents, parseLudus, parseBoldtypeList, mapSpektrix, parseMecInit, parseMecCards, parseRssEvents, mapDicePage, popmenuSections, mapPopmenuEvents, feedFailedVenues, feedQuietVenues, feedQuietSites, PAUSED_KINDS, cffiArgs } from './feeds.mjs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { existsSync } from 'node:fs';
 
 const room = 'Field Arts &#038; Events Hall &#8211; Donna M. Morris Theater';
 const row = (title, start, extra = {}) => ({ title, start_date: start, status: 'publish', all_day: false, venue: { venue: room }, categories: [], ...extra });
@@ -594,4 +597,19 @@ test('feedSources: a paused kind (DICE) makes no call and leaves its venue quiet
     assert.equal(feedQuietSites.get('https://dice.fm/venue/club-y'), 'Club Y');
     assert.equal(feedFailedVenues.size, 0);
   } finally { globalThis.fetch = realFetch; feedQuietVenues.clear(); feedQuietSites.clear(); }
+});
+
+test('cffi-fetch.py is run with curl_cffi named on the uv command line, not in the file', () => {
+  const args = cffiArgs('/x/cffi-fetch.py', ['https://a.test/']);
+  assert.deepEqual(args.slice(0, 2), ['run', '--quiet']);
+  assert.equal(args[args.indexOf('--with') + 1], 'curl_cffi>=0.7');
+  assert.deepEqual(args.slice(-2), ['/x/cffi-fetch.py', 'https://a.test/']);
+});
+
+const cffiScript = fileURLToPath(new URL('./cffi-fetch.py', import.meta.url));
+test('cffi-fetch.py starts with that command line', { skip: !existsSync(cffiScript) ? 'no cffi-fetch.py in this site' : spawnSync('uv', ['--version']).error ? 'no uv here' : false, timeout: 180000 }, () => {
+  const script = cffiScript;
+  const r = spawnSync('uv', cffiArgs(script, []), { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout), {});
 });

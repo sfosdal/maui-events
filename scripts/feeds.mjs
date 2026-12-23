@@ -328,6 +328,7 @@ const plainFetch = async (u) => {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.text();
 };
+export const cffiArgs = (script, urls) => ['run', '--quiet', '--python', '>=3.12', '--with', 'curl_cffi>=0.7', script, ...urls];
 const chromeCache = new Map();
 let chromeChain = Promise.resolve();
 export function chromeFetch(urls, label) {
@@ -342,9 +343,10 @@ async function chromeFetchNow(urls, label) {
   if (!want.length) return out;
   const { spawnSync } = await import('node:child_process');
   const script = new URL('./cffi-fetch.py', import.meta.url);
-  const r = spawnSync('uv', ['run', '--quiet', script.pathname, ...want], { encoding: 'utf8', maxBuffer: 256 << 20 });
+  const r = spawnSync('uv', cffiArgs(script.pathname, want), { encoding: 'utf8', maxBuffer: 256 << 20 });
   if (r.error || r.status !== 0) {
     console.error(`${label}: cffi-fetch.py did not run (${r.error ? r.error.message : `exit ${r.status}: ${(r.stderr || '').trim().slice(-300)}`}) — plain fetch instead, which the site may refuse`);
+    globalThis[Symbol.for('here.events/recordFailure')]?.('cffi-fetch.py (Chrome-fingerprint fetch)', 'did not run');
     for (const u of want) { try { out.set(u, await plainFetch(u)); chromeCache.set(u, out.get(u)); } catch (err) { console.error(`${label}: ${u} ${err.message}`); } }
     return out;
   }
